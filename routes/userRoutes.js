@@ -20,13 +20,16 @@
 const express = require('express');
 const protect = require("../middleware/authMiddleware.js");
 const router = express.Router();
-const { createUser, getUsers, getUser, updateUser, deleteUser } = require("../controllers/userController");
+const { createUser, getUsers, getUser, updateUser, deleteUser,followUser,
+  unfollowUser } = require("../controllers/userController");
 
 router.post("/", protect, createUser);
 router.get("/", protect, getUsers);
 router.get("/:id", protect, getUser);
 router.put("/:id", protect, updateUser);
 router.delete("/:id", protect, deleteUser);
+router.put("/:id/follow", protect, followUser);
+router.put("/:id/unfollow", protect, unfollowUser);
 
 module.exports = router;
 

@@ -60,3 +60,33 @@ exports.deleteUser = async (req,res) => {
     res.status(500).json({ 'error' : error.message });
   }
 }
+
+
+exports.followUser = async(req,res) => {
+  if (req.user._id.toString() == req.params.id){
+    return res.status(400).json({ message: "you cannot follow yourself"})
+  }
+   const userToFollow = await User.findById(req.params.id);
+   const currentUser = await User.findById(req.user._id);
+
+   if(!userToFollow.followers.includes(req.user._id)){
+    userToFollow.followers.push(req.user._id);
+    currentUser.following.push(req.params.id);
+
+    await userToFollow.save()
+    await currentUser.save()
+   }
+   res.json({ message: "User followed" });
+
+};
+
+exports.unfollowUser = async(req,res) => {
+  const userToUnfollow = await User.findById(req.params.id);
+  const currentUser = await User.findById(req.user._id);
+
+  userToUnfollow.followers = userToUnfollow.followers.filter(id => id.toString() !== req.user._id.toString() );
+   await userToUnfollow.save();
+  await currentUser.save();
+
+  res.json({ message: "User unfollowed" });
+}

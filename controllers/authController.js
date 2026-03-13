@@ -81,17 +81,53 @@ exports.signup = async (req, res) => {
   }
 };
 
+// exports.login = async (req, res) => {
+//   try {
+//     const { email, password } = req.body;
+
+//     // const user = await User.findOne({ email });
+//     const user = await User.findOne({ email }).select("+password");
+//     if (!user)
+//       return res.status(401).json({ message: "Invalid credentials" });
+
+//     const isMatch = await user.matchPassword(password);
+//     if (!isMatch)
+//       return res.status(401).json({ message: "Invalid credentials" });
+
+//     return res.json({
+//       message: "Login successful",
+//       _id: user._id,
+//       name: user.name,
+//       email: user.email,
+//       phone: user.phone,
+//       token: generateToken(user._id),
+//     });
+//   } catch (error) {
+//     return res.status(500).json({ message: error.message });
+//   }
+
 exports.login = async (req, res) => {
   try {
+
     const { email, password } = req.body;
 
-    const user = await User.findOne({ email });
-    if (!user)
+    if (!email || !password) {
+      return res.status(400).json({ message: "Email and password required" });
+    }
+
+    const user = await User.findOne({ email }).select("+password");
+
+    if (!user) {
       return res.status(401).json({ message: "Invalid credentials" });
+    }
 
     const isMatch = await user.matchPassword(password);
-    if (!isMatch)
+
+    if (!isMatch) {
       return res.status(401).json({ message: "Invalid credentials" });
+    }
+
+    user.password = undefined;
 
     return res.json({
       message: "Login successful",
@@ -99,9 +135,12 @@ exports.login = async (req, res) => {
       name: user.name,
       email: user.email,
       phone: user.phone,
-      token: generateToken(user._id),
+      token: generateToken(user._id)
     });
+
   } catch (error) {
     return res.status(500).json({ message: error.message });
   }
 };
+
+
